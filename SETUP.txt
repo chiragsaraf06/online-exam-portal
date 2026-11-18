@@ -1,0 +1,34 @@
+ONLINE EXAM PORTAL — LOCAL SETUP
+
+1. Keep the existing .env file. If setting up a new machine, copy .env.example
+   to .env and replace every password placeholder with a strong secret.
+   Do not change the PostgreSQL superuser password on an existing volume
+   without first changing it in PostgreSQL.
+
+2. Start Docker Desktop, then run from this folder:
+   docker compose -f docker-compose.yml up -d --build
+
+   The first start creates only missing application tables and the app_user
+   role in the existing PostgreSQL 16 database. It does not reset the volume.
+
+3. Create your admin account once, using the interactive hidden password prompt:
+   docker compose -f docker-compose.yml exec backend npm run create-admin
+
+4. Open http://localhost:5173 and sign in. Students can register there.
+
+5. Stop without removing the PostgreSQL volume:
+   docker compose -f docker-compose.yml stop
+
+For frontend development, keep the database and backend running, stop only
+the Docker frontend, then run Vite locally:
+   docker compose -f docker-compose.yml stop frontend
+   cd frontend
+   npm ci
+   npm run dev
+
+The API is bound to localhost:3000 for local Vite development. The production
+Compose file uses the same PostgreSQL 16 volume and expects an HTTPS reverse
+proxy and APP_ORIGIN set to the public HTTPS origin before internet deployment.
+
+Never run docker compose down -v on this project. The separate backup is not
+part of the application startup process.
